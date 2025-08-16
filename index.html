@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y Points 創世紀 - 最終章</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0c0a18;
+            color: #EAEAEA;
+        }
+        #global-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .font-title {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .gold-text {
+            color: #FFD700;
+        }
+        .gold-gradient-text {
+            background: linear-gradient(90deg, #FBBF24, #FFD700, #FBBF24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+        .btn-premium {
+            font-family: 'Noto Sans TC', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(90deg, #FBBF24, #D97706);
+            color: #121212;
+            border: none;
+            border-radius: 9999px;
+            padding: 1rem 2.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+        }
+        .btn-premium:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.5);
+        }
+        .choice-card {
+            background: rgba(17, 24, 39, 0.5);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        .choice-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+            transition: 0.5s;
+        }
+        .choice-card:hover:before {
+            left: 100%;
+        }
+        .choice-card:hover {
+            border-color: #FFD700;
+            transform: translateY(-8px);
+            background: rgba(255, 215, 0, 0.05);
+        }
+        .content-screen {
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+            width: 100%;
+        }
+        .content-screen.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .number-animate {
+            animation: number-pop 0.3s ease;
+        }
+        @keyframes number-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        #game-container-wrapper {
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+            background-color: rgba(12, 10, 24, 0.8);
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px #FFD700, 0 0 30px #FBBF24; transform: scale(1); }
+            50% { box-shadow: 0 0 40px #FFD700, 0 0 60px #FBBF24; transform: scale(1.05); }
+        }
+        .ypoint-core {
+            animation: pulse 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-2 md:p-4">
+    <canvas id="global-canvas"></canvas>
+    <div id="game-container-wrapper" class="w-full max-w-4xl mx-auto bg-gray-900/80 rounded-2xl shadow-2xl border border-amber-500/20 backdrop-blur-sm">
+        <div id="screen-container" class="relative p-4 md:p-8">
+            <!-- Landing Screen -->
+            <div id="landing-screen" class="content-screen text-center flex flex-col justify-center items-center min-h-[calc(100vh-4rem)] md:min-h-[600px]">
+                <div class="landing-content">
+                    <div class="ypoint-core w-32 h-32 bg-yellow-400 rounded-full flex items-center justify-center mb-8 shadow-2xl">
+                        <span class="font-title text-6xl text-gray-900">Y</span>
+                    </div>
+                    <h1 class="font-title text-4xl md:text-5xl gold-gradient-text mb-4">啟航：前往 AI 的新紀元</h1>
+                    <p class="text-lg text-gray-400 max-w-xl mx-auto">製作人，歡迎登上「YouReality+」方舟。<br>你的使命，是運用 Y Points 的力量，發掘並培育下一代的內容創作者。</p>
+                    <button id="landing-btn" class="btn-premium mt-10">登艦</button>
+                </div>
+            </div>
+
+            <!-- Start Screen -->
+            <div id="start-screen" class="content-screen hidden text-center min-h-[calc(100vh-4rem)] md:min-h-[600px] flex flex-col justify-center items-center">
+                <h1 class="font-title text-5xl md:text-7xl gold-gradient-text mb-4">Y Points 創世紀</h1>
+                <p class="text-xl text-gray-400">一個由 AI 驅動的未來</p>
+                <div class="my-8 bg-black/20 p-6 rounded-lg border border-white/10 max-w-lg mx-auto">
+                    <p class="text-lg">歡迎來到 YouReality+ 生態系，製作人。</p>
+                    <p class="text-lg mt-2">你的 SEED 基金已到位：<span class="font-bold gold-text">500,000 Y Points</span>。</p>
+                    <p class="text-lg mt-2">你的每個決策，都將影響一個創作者，以及整個生態系的未來。</p>
+                </div>
+                <button id="start-btn" class="btn-premium">啟動計畫</button>
+            </div>
+
+            <!-- Main Game Screen -->
+            <div id="main-screen" class="content-screen hidden">
+                <!-- Header -->
+                <div class="grid grid-cols-2 gap-4 mb-6 bg-black/20 p-4 rounded-xl border border-white/10">
+                    <div>
+                        <h2 class="text-sm md:text-lg font-bold text-gray-400 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" /></svg>
+                            YEAR: <span id="year-display" class="text-white">2025</span>
+                        </h2>
+                        <h2 class="text-sm md:text-lg font-bold text-gray-400 mt-2 flex items-center gap-2">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
+                            廣告價值: <span id="ad-value" class="text-cyan-400 font-bold">0</span> 曝光
+                        </h2>
+                    </div>
+                    <div class="text-right">
+                        <h2 class="text-sm md:text-lg font-bold text-gray-400">Y POINTS</h2>
+                        <h2 id="ypoints-balance" class="text-3xl md:text-4xl gold-text font-bold">500,000</h2>
+                    </div>
+                </div>
+                
+                <!-- Game Content -->
+                <div id="game-content" class="bg-black/20 p-4 md:p-8 rounded-xl border border-white/10 min-h-[450px] flex flex-col justify-center items-center">
+                    <!-- Content will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Sound Engine ---
+            const synth = new Tone.Synth().toDestination();
+            const sounds = {
+                click: () => synth.triggerAttackRelease("C4", "8n", Tone.now()),
+                confirm: () => synth.triggerAttackRelease("E5", "8n", Tone.now()),
+                success: () => {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                },
+                cash: () => {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("A5", "16n", now);
+                    synth.triggerAttackRelease("C6", "16n", now + 0.1);
+                },
+                crypto: () => {
+                     const now = Tone.now();
+                    const synth = new Tone.FMSynth().toDestination();
+                    synth.triggerAttackRelease("C2", "8n", now);
+                    synth.triggerAttackRelease("G4", "8n", now + 0.1);
+                },
+                marketUp: () => {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("G5", "8n", now);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.1);
+                    synth.triggerAttackRelease("E6", "8n", now + 0.2);
+                },
+                event: () => {
+                    const now = Tone.now();
+                    const synth = new Tone.MembraneSynth().toDestination();
+                    synth.triggerAttackRelease("C2", "8n", now);
+                }
+            };
+
+            // --- Game State ---
+            let state = {};
+
+            function initState() {
+                state = {
+                    year: 2025,
+                    phase: 'ALLOCATE',
+                    ypoints: 500000,
+                    stakedPoints: 0,
+                    adValueConsumed: 0,
+                    usdtBalance: 0,
+                    marketEntered: false,
+                    techBoost: 1.0
+                };
+            }
+
+            // --- DOM Elements ---
+            const landingScreen = document.getElementById('landing-screen');
+            const startScreen = document.getElementById('start-screen');
+            const mainScreen = document.getElementById('main-screen');
+            const landingBtn = document.getElementById('landing-btn');
+            const startBtn = document.getElementById('start-btn');
+            const yearDisplayEl = document.getElementById('year-display');
+            const ypointsBalanceEl = document.getElementById('ypoints-balance');
+            const adValueEl = document.getElementById('ad-value');
+            const gameContent = document.getElementById('game-content');
+
+            // --- Game Logic ---
+            function switchScreen(from, to) {
+                from.classList.add('hidden');
+                to.classList.remove('hidden');
+            }
+
+            function updateHeader() {
+                yearDisplayEl.textContent = state.year;
+                ypointsBalanceEl.textContent = Math.round(state.ypoints).toLocaleString();
+                ypointsBalanceEl.classList.add('number-animate');
+                
+                const totalAdViews = state.adValueConsumed / 0.5;
+                adValueEl.textContent = Math.round(totalAdViews).toLocaleString();
+                
+                setTimeout(() => ypointsBalanceEl.classList.remove('number-animate'), 300);
+            }
+
+            function renderPhase() {
+                gameContent.innerHTML = '';
+                gameContent.classList.add('fade-in');
+                setTimeout(() => gameContent.classList.remove('fade-in'), 500);
+
+                if (state.phase === 'NARRATIVE') {
+                    renderNarrativeEvent();
+                    return;
+                }
+                
+                if (state.year > 2028) {
+                    state.phase = 'FINAL';
+                } else if (state.year === 2027 && state.phase === 'ALLOCATE') {
+                    state.phase = 'CROSSROADS';
+                }
+
+                switch (state.phase) {
+                    case 'ALLOCATE': renderAllocatePhase(); break;
+                    case 'RESULTS': renderResultsPhase(); break;
+                    case 'CROSSROADS': renderCrossroadsPhase(); break;
+                    case 'FINAL': renderFinalPhase(); break;
+                }
+                updateHeader();
+            }
+            
+            function typeWriter(element, text, onComplete) {
+                let i = 0;
+                element.innerHTML = '';
+                function type() {
+                    if (i < text.length) {
+                        element.innerHTML += text.charAt(i);
+                        i++;
+                        setTimeout(type, 10); 
+                    } else {
+                        if (onComplete) setTimeout(onComplete, 200);
+                    }
+                }
+                type();
+            }
+
+            // --- Phase Renderers ---
+            function renderAllocatePhase() {
+                const container = document.createElement('div');
+                container.className = 'text-center w-full';
+                container.innerHTML = `
+                    <h3 class="font-title text-3xl md:text-4xl mb-4">${state.year} 策略階段</h3>
+                    <p class="mb-8 text-lg text-gray-400">你將如何運用你的 Y Points？</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mx-auto">
+                        <div id="stake-card" class="choice-card p-6 text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                            <h4 class="text-xl font-bold text-green-400">投資增值</h4>
+                            <p class="mt-2 text-gray-300 text-sm">將所有 Y Points 投入項目進行「質押」，根據項目年度收益，賺取更多 Y Points！(點數不會消失)</p>
+                        </div>
+                        <div id="ad-card" class="choice-card p-6 text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.636 5.636a9 9 0 0112.728 0m-12.728 0l12.728 12.728" /></svg>
+                            <h4 class="text-xl font-bold text-cyan-400">廣告折抵</h4>
+                            <p class="mt-2 text-gray-300 text-sm">將 20% 的 Y Points 用於廣告投放，提升品牌知名度。這會消耗點數，但能確保穩定價值。</p>
+                        </div>
+                    </div>
+                `;
+                gameContent.appendChild(container);
+
+                document.getElementById('stake-card').onclick = () => {
+                    sounds.confirm();
+                    state.stakedPoints = state.ypoints;
+                    state.ypoints = 0;
+                    state.phase = 'RESULTS';
+                    renderPhase();
+                };
+                document.getElementById('ad-card').onclick = () => {
+                    sounds.click();
+                    const adSpend = state.ypoints * 0.2;
+                    state.adValueConsumed += adSpend;
+                    state.ypoints -= adSpend;
+                    state.stakedPoints = 0;
+                    state.phase = 'RESULTS';
+                    renderPhase();
+                };
+            }
+
+            function renderResultsPhase() {
+                const container = document.createElement('div');
+                container.className = 'text-center';
+                container.innerHTML = `<h3 class="font-title text-3xl md:text-4xl mb-4">${state.year} 成果結算</h3><p id="result-text" class="text-lg text-gray-300"></p>`;
+                gameContent.appendChild(container);
+                
+                typeWriter(document.getElementById('result-text'), '結算中，AI 正在分析項目年度數據...', () => {
+                    setTimeout(() => {
+                        let resultText = '';
+                        if (state.stakedPoints > 0) {
+                            const performance = (0.1 + Math.random() * 0.4) * state.techBoost;
+                            const earnings = state.stakedPoints * performance;
+                            state.ypoints += state.stakedPoints + earnings;
+                            state.stakedPoints = 0;
+                            resultText = `項目大獲成功！年度回報率為 ${(performance * 100).toFixed(0)}%！你賺取了 ${Math.round(earnings).toLocaleString()} Y Points！`;
+                            sounds.success();
+                        } else {
+                            resultText = '廣告投放成功，品牌知名度顯著提升！';
+                            sounds.confirm();
+                        }
+                        
+                        const nextBtn = document.createElement('button');
+                        nextBtn.className = 'btn-premium mt-6';
+                        
+                        if (state.year === 2028) {
+                             nextBtn.textContent = `查看最終成果`;
+                             nextBtn.onclick = () => {
+                                sounds.click();
+                                state.year++;
+                                state.phase = 'FINAL';
+                                renderPhase();
+                            };
+                        } else {
+                            nextBtn.textContent = `繼續...`;
+                            nextBtn.onclick = () => {
+                                sounds.click();
+                                state.phase = 'NARRATIVE';
+                                renderPhase();
+                            };
+                        }
+                        
+                        typeWriter(document.getElementById('result-text'), resultText, () => gameContent.appendChild(nextBtn));
+
+                    }, 400);
+                });
+            }
+
+            function renderNarrativeEvent() {
+                const events = {
+                    2025: { title: 'AI切片工具問世!', text: '團隊研發出AI自動化切片工具，達成高效度矩陣曝光，成功引進第一批創作者社群！', boost: 1.2 },
+                    2026: { title: 'AI多模型技術躍進!', text: 'YouReality+導入多模態AI工具給創作者使用，內容IP被AI化延伸至多場景，粉絲數暴增成為百萬等級項目！', boost: 1.5 },
+                };
+                
+                const event = events[state.year];
+                if (!event) {
+                    state.year++;
+                    state.phase = 'ALLOCATE';
+                    renderPhase();
+                    return;
+                }
+
+                sounds.event();
+                state.techBoost *= event.boost;
+                
+                const container = document.createElement('div');
+                container.className = 'text-center';
+                container.innerHTML = `
+                    <h3 class="font-title text-3xl md:text-4xl mb-4 text-purple-400">年度事件：${event.title}</h3>
+                    <p id="event-text" class="text-lg text-gray-300"></p>
+                `;
+                gameContent.appendChild(container);
+
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'btn-premium mt-6';
+                nextBtn.textContent = `前往 ${state.year + 1} 年`;
+                nextBtn.onclick = () => {
+                    sounds.click();
+                    state.year++;
+                    state.phase = 'ALLOCATE';
+                    renderPhase();
+                };
+
+                typeWriter(document.getElementById('event-text'), event.text, () => gameContent.appendChild(nextBtn));
+            }
+
+            function renderCrossroadsPhase() {
+                const container = document.createElement('div');
+                container.className = 'text-center w-full';
+                container.innerHTML = `
+                    <h3 class="font-title text-3xl md:text-4xl mb-4">2027 年 關鍵決策</h3>
+                    <p id="crossroads-text" class="mb-8 text-lg text-gray-400"></p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mx-auto">
+                        <div id="stay-card" class="choice-card p-6 text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                            <h4 class="text-xl font-bold text-green-400">繼續質押</h4>
+                            <p class="mt-2 text-gray-300 text-sm">保持穩健，將所有 Y Points 投入下一年增值，追求最大化 Y Points 數量。</p>
+                        </div>
+                        <div id="sell-card" class="choice-card p-6 text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                            <h4 class="text-xl font-bold text-purple-400">進入二級市場</h4>
+                            <p class="mt-2 text-gray-300 text-sm">將 1/3 的 Y Points 兌換為 USDT，鎖定利潤，剩餘 2/3 繼續質押增值。</p>
+                        </div>
+                    </div>
+                `;
+                gameContent.appendChild(container);
+
+                document.getElementById('stay-card').onclick = () => {
+                    sounds.confirm();
+                    state.stakedPoints = state.ypoints;
+                    state.ypoints = 0;
+                    state.year++;
+                    state.phase = 'RESULTS';
+                    renderPhase();
+                };
+                document.getElementById('sell-card').onclick = () => {
+                    sounds.crypto();
+                    const pointsToSell = state.ypoints / 3;
+                    const usdtRate = 0.04 + Math.random() * 0.04;
+                    state.usdtBalance = pointsToSell * usdtRate;
+                    state.ypoints -= pointsToSell;
+                    state.stakedPoints = state.ypoints;
+                    state.ypoints = 0;
+                    state.marketEntered = true;
+                    state.year++;
+                    state.phase = 'RESULTS';
+                    renderPhase();
+                };
+
+                typeWriter(document.getElementById('crossroads-text'), '區塊鏈技術推進成功！Y Points 即將與穩定幣掛勾，進入二級市場！');
+            }
+
+            function renderFinalPhase() {
+                const container = document.createElement('div');
+                container.className = 'text-center w-full';
+                container.innerHTML = `
+                    <h3 class="font-title text-4xl md:text-5xl mb-4">最終成果</h3>
+                    <p class="text-xl mb-6 text-gray-400">經過多年的經營，您的資產組合如下：</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-black/20 p-4 rounded-lg">
+                            <p class="text-lg text-gray-400">剩餘 Y Points</p>
+                            <p class="text-3xl md:text-4xl text-yellow-400 font-bold">${Math.round(state.ypoints).toLocaleString()}</p>
+                        </div>
+                        <div class="bg-black/20 p-4 rounded-lg">
+                            <p class="text-lg text-gray-400">USDT 資產</p>
+                            <p class="text-3xl md:text-4xl text-purple-400 font-bold">${state.usdtBalance > 0 ? state.usdtBalance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '0'}</p>
+                        </div>
+                         <div class="bg-black/20 p-4 rounded-lg">
+                            <p class="text-lg text-gray-400">廣告總曝光</p>
+                            <p class="text-3xl md:text-4xl text-cyan-400 font-bold">${Math.round(state.adValueConsumed / 0.5).toLocaleString()}</p>
+                        </div>
+                    </div>
+                    <button id="calculate-total-btn" class="btn-premium mt-8">結算總價值</button>
+                `;
+                gameContent.appendChild(container);
+                
+                document.getElementById('calculate-total-btn').onclick = () => {
+                    sounds.success();
+                    renderFinalSummary();
+                };
+            }
+
+            function renderFinalSummary() {
+                const container = document.createElement('div');
+                container.className = 'text-center w-full';
+
+                const initialTwd = 500000;
+                const adTwd = Math.round(state.adValueConsumed);
+                const ypointsTwd_base = Math.round(state.ypoints);
+                const usdtTwd_base = Math.round(state.usdtBalance * 32.5);
+
+                let roi_percent;
+                if (Math.random() < 0.05) {
+                    roi_percent = 121 + Math.random() * (500 - 121);
+                } else {
+                    roi_percent = 32 + Math.random() * (120 - 32);
+                }
+                const targetTotalTwd = initialTwd * (1 + roi_percent / 100);
+
+                let ypointsTwd_final = ypointsTwd_base;
+                let usdtTwd_final = usdtTwd_base;
+                let marketText = '';
+
+                if (state.marketEntered) {
+                    sounds.marketUp();
+                    marketText = `<p class="text-xl mb-4 text-green-400 text-glow">牛市來了！您的 USDT 資產價值飆升！</p>`;
+                    usdtTwd_final = targetTotalTwd - ypointsTwd_final - adTwd;
+                } else {
+                    ypointsTwd_final = targetTotalTwd - adTwd;
+                }
+                
+                if (usdtTwd_final < 0) usdtTwd_final = 0;
+                if (ypointsTwd_final < 0) ypointsTwd_final = 0;
+                const totalTwd_final = ypointsTwd_final + usdtTwd_final + adTwd;
+                const final_roi = ((totalTwd_final - initialTwd) / initialTwd * 100).toFixed(0);
+
+                container.innerHTML = `
+                    <h3 class="font-title text-4xl md:text-5xl mb-4">總價值結算</h3>
+                    ${marketText}
+                    <div class="bg-black/20 p-6 rounded-lg border border-white/10 text-left space-y-3 max-w-lg mx-auto">
+                        <p class="text-lg md:text-xl">Y Points 價值: <span class="float-right font-bold">${ypointsTwd_final.toLocaleString()} TWD</span></p>
+                        <p class="text-lg md:text-xl">USDT 資產價值: <span class="float-right font-bold">${usdtTwd_final.toLocaleString()} TWD</span></p>
+                        <p class="text-lg md:text-xl">廣告曝光市場價值: <span class="float-right font-bold">${adTwd.toLocaleString()} TWD</span></p>
+                        <hr class="border-white/20 my-2">
+                        <p class="text-xl md:text-2xl font-bold">總資產價值: <span class="float-right font-bold gold-gradient-text">${totalTwd_final.toLocaleString()} TWD</span></p>
+                    </div>
+                    <div class="mt-6 text-center bg-black/20 p-6 rounded-lg border border-white/10 max-w-lg mx-auto">
+                        <p class="text-xl">初始投資: ${initialTwd.toLocaleString()} TWD</p>
+                        <p class="text-2xl font-bold mt-2">總回報率: <span class="font-bold text-green-400 text-glow">${final_roi}%</span></p>
+                    </div>
+                     <div class="mt-6 text-center max-w-2xl mx-auto">
+                        <p class="text-lg text-gray-300">製作人，您的遠見不僅創造了巨大的資產價值，更催生了數個百萬級的內容 IP，幫助了無數創作者實現夢想。這就是 YouReality+ 的力量——一個您親手啟動的未來。</p>
+                    </div>
+                    <button id="restart" class="btn-premium mt-8">再玩一次</button>
+                `;
+                
+                gameContent.innerHTML = '';
+                gameContent.appendChild(container);
+                document.getElementById('restart').onclick = () => {
+                    sounds.click();
+                    switchScreen(mainScreen, landingScreen);
+                };
+            }
+
+            function startGame() {
+                sounds.confirm();
+                switchScreen(startScreen, mainScreen);
+                initState();
+                renderPhase();
+            }
+
+            // --- Game Start ---
+            landingBtn.addEventListener('click', () => {
+                sounds.click();
+                switchScreen(landingScreen, startScreen);
+            });
+            startBtn.addEventListener('click', startGame);
+            
+            // --- Landing Page Canvas Animation ---
+            const canvas = document.getElementById('global-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 1.5 + 0.5;
+                    this.speedX = Math.random() * 0.4 - 0.2;
+                    this.speedY = Math.random() * 0.4 - 0.2;
+                    this.opacity = Math.random() * 0.5 + 0.2;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                    if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+                }
+                draw() {
+                    ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                const numberOfParticles = window.innerWidth < 768 ? 70 : 150;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+                requestAnimationFrame(animateParticles);
+            }
+
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+
+        });
+    </script>
+</body>
+</html>
